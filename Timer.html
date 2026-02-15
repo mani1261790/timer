@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>25 Minutes Timer</title>
+    <style>
+        body {
+            background-color: #222;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* タイムアップ時の点滅アニメーション */
+        .blink {
+            animation: blink 1s infinite alternate;
+        }
+
+        @keyframes blink {
+            0% {
+                background-color: #222;
+            }
+            100% {
+                background-color: #fff;
+            }
+        }
+
+        .countdown {
+            width: 300px;
+            margin-bottom: 20px;
+        }
+
+        /* プログレスバーのスタイル */
+        progress {
+            width: 100%;
+            height: 10px; /* プログレスバーの高さを薄く設定 */
+            appearance: none;
+            border: none;
+            background: transparent;
+        }
+
+        progress::-webkit-progress-bar {
+            background: #ddd; /* プログレスバーの背景色を薄い灰色に設定 */
+            border-radius: 5px;
+        }
+
+        progress::-webkit-progress-value {
+            background: #4CAF50; /* プログレスバーの進行色をAppleの緑色に設定 */
+            border-radius: 5px;
+        }
+
+        /* 数字を全角に変換 */
+        #countdown {
+            font-variant-numeric: full-width;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* 共通のボタンスタイル */
+        .button {
+            width: 120px;
+            color: #fff;
+            border: none;
+            padding: 10px 0;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            border-radius: 5px;
+        }
+
+        /* Startボタンのスタイル */
+        #startButton {
+            background-color: #007bff;
+        }
+
+        /* Pauseボタンのスタイル */
+        #pauseButton {
+            background-color: #dc3545;
+        }
+
+        /* Resumeボタンのスタイル */
+        #resumeButton {
+            background-color: #007bff;
+        }
+
+        /* OKボタンのスタイル */
+        #okButton {
+            display: none; /* 最初は非表示 */
+            background-color: #4CAF50; /* Appleの緑色 */
+        }
+    </style>
+</head>
+<body>
+    <h1>Countdown Timer</h1>
+    <div class="countdown">
+        <progress id="progress" value="100" max="100"></progress>
+        <p id="countdown"></p>
+    </div>
+    <button id="startButton" class="button">Start</button>
+    <button id="okButton" class="button" onclick="location.reload();">OK</button>
+    <script>
+        let countdownMinutes = 25;
+        let countdownSeconds = countdownMinutes * 60;
+        let remainingSeconds = countdownSeconds;
+        let timerInterval;
+        let isRunning = false;
+        let pausedSeconds = 0;
+        let initialTime = countdownSeconds;
+
+        const countdownText = document.getElementById("countdown");
+        const progressBar = document.getElementById("progress");
+        const startButton = document.getElementById("startButton");
+        const okButton = document.getElementById("okButton");
+
+        // カウントダウン関数
+        function startCountdown() {
+            clearInterval(timerInterval);
+            document.body.classList.remove("blink");
+
+            const interval = 1000;
+            timerInterval = setInterval(function() {
+                if (isRunning) {
+                    remainingSeconds--;
+
+                    const minutes = Math.floor(remainingSeconds / 60);
+                    const seconds = remainingSeconds % 60;
+
+                    const formattedMinutes = minutes < 10 ? "0" + minutes : minutes;
+                    const formattedSeconds = seconds < 10 ? "0" + seconds : seconds;
+
+                    const progressValue = (remainingSeconds / initialTime) * 100;
+                    progressBar.value = progressValue;
+
+                    countdownText.textContent = formattedMinutes + " Minutes " + formattedSeconds + " Seconds";
+
+                    if (remainingSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        countdownText.textContent = "Time's Up!";
+                        document.body.classList.add("blink");
+                        isRunning = false;
+                        startButton.style.display = "none";
+                        okButton.style.display = "inline-block";
+                    }
+                }
+            }, interval);
+
+            countdownText.textContent = countdownMinutes + " Minutes 00 Seconds";
+        }
+
+        // Start/Pause/Resumeボタンのクリックイベント
+        startButton.addEventListener("click", function() {
+            if (!isRunning) {
+                if (remainingSeconds === 0) {
+                    remainingSeconds = initialTime;
+                }
+                isRunning = true;
+                startButton.textContent = "Pause";
+                startCountdown();
+            } else {
+                pausedSeconds = remainingSeconds;
+                isRunning = false;
+                startButton.textContent = "Resume";
+            }
+        });
+
+        // ページが読み込まれたら初期のタイマーをセット
+        window.onload = function() {
+            startButton.textContent = "Start"; // ページ読み込み時はStartボタンに設定
+        };
+    </script>
+</body>
+</html>
